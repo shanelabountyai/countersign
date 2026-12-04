@@ -5,7 +5,8 @@ Shane's 2026-12-01 call: take Countersign and Truckroll live; live gate Mon 2026
 Vercel + Neon (D-78), `countersign.labintelligence.co` (D-79), password over everything incl. `/sign` and `/verify`
 (D-80), email off (D-81). Agent default, reversible: Truckroll's `scripts/vercel-ignore.sh` (D-82). Demo data: D-83's
 accounts-only default was reopened and Shane chose **seed a signed proposal** (D-84): `scripts/countersign/seed-proposals.ts`
-(one signed, one sent, in Acme), run by `seed:hosted`; still no nightly reset.
+(one signed, one sent, in Acme), run by `seed:hosted`; still no nightly reset. The seed renders on the laptop, but `/verify` re-renders on Vercel, so
+DEPLOY step 8.4 must verify the seeded PDF; if only the seed fails, follow its reset fallback (D-85).
 
 **Built:** `src/proxy.ts` + `src/lib/demo-access.ts` (the core demo gate was never wired: a public URL with
 `DEMO_MODE=1` would have let anyone in as an owner), `tests/countersign/demo-access.test.ts`, `scripts/vercel-ignore.sh`
