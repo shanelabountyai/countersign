@@ -114,7 +114,14 @@ The app reads these too, but **do not set them**:
    4. **Demo sign-in:** `/demo` lists the six accounts. Sign in as `owner@acme.demo.test`, then open Acme Studio: the
       home lists the two seeded proposals, one signed and one sent. Open the signed one, download its PDF and
       certificate, and upload each on `$APP/verify` → "Verified" (the laptop-rendered record checked by the deployed
-      re-render).
+      re-render). Nothing has compared a laptop render with a Vercel render yet, so if this says "Not verified",
+      run 8.5 and 8.6 first. **If 8.6 verifies but the seeded PDF does not**, the two platforms render differently:
+      the seed must not be shown. A signed version cannot be deleted (the database freezes it), so reset the
+      database: `npx dotenv -e .env.hosted -- prisma migrate reset --force` (or delete and recreate the database in
+      Neon), then `npm run db:migrate:hosted` and `npx dotenv -e .env.hosted -- tsx scripts/seed-demo.ts` (accounts
+      only, no proposals). Then sign one proposal on the live site through 8.5 and 8.6: that becomes the demo's signed
+      proposal (D-85). **If 8.6 fails too**, the problem is the deployed renderer, not the seed: stop and read the
+      runtime log.
    5. **PDF on Vercel:** Templates → "Add the sample template" → new proposal → Send. A copyable link starting
       with `https://countersign.labintelligence.co/sign/` means Vercel rendered and hashed a PDF. **No run has
       checked this yet:** if Send fails, read the runtime log first, since PDF rendering (`@react-pdf/renderer`,
