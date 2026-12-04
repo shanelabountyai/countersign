@@ -3,16 +3,17 @@
 ## ▶ 2026-12-04: deploy prep for the live gate (branch `deploy/prep-2026-12-04`, draft PR), **Not deployed**
 Shane's 2026-12-01 call: take Countersign and Truckroll live; live gate Mon 2026-12-07. Owner answers 2026-12-04:
 Vercel + Neon (D-78), `countersign.labintelligence.co` (D-79), password over everything incl. `/sign` and `/verify`
-(D-80), email off (D-81). Agent defaults, reversible: Truckroll's `scripts/vercel-ignore.sh` (D-82), accounts-only
-seed with no reset (D-83).
+(D-80), email off (D-81). Agent default, reversible: Truckroll's `scripts/vercel-ignore.sh` (D-82). Demo data: D-83's
+accounts-only default was reopened and Shane chose **seed a signed proposal** (D-84): `scripts/countersign/seed-proposals.ts`
+(one signed, one sent, in Acme), run by `seed:hosted`; still no nightly reset.
 
 **Built:** `src/proxy.ts` + `src/lib/demo-access.ts` (the core demo gate was never wired: a public URL with
 `DEMO_MODE=1` would have let anyone in as an owner), `tests/countersign/demo-access.test.ts`, `scripts/vercel-ignore.sh`
-and a 100-char `vercel.json` ignoreCommand, `db:migrate:hosted` / `seed:hosted`, `docs/DEPLOY.md` (hand steps,
+and a 100-char `vercel.json` ignoreCommand, `db:migrate:hosted` / `seed:hosted` / `seed:proposals`, `docs/DEPLOY.md` (hand steps,
 variables, smoke checks, live-gate checklist, "not deployed" flip list, cost review), README pointer, FOUNDATION_PATCHES
-line for `src/proxy.ts`, D-78 to D-83. Port 8300 added to the global port table.
+line for `src/proxy.ts`, D-78 to D-84. Port 8300 added to the global port table.
 
-**Gate (laptop, 2026-12-04):** lint 0, typecheck 0, vitest 816 passed / 31 skipped (64 files), e2e 23/23 against the
+**Gate (laptop, 2026-12-04):** lint 0, typecheck 0, vitest 818 passed / 31 skipped (65 files), e2e 23/23 against the
 production build, `foundation:drift` clean against v1.7.0, ignore-script polarity checked on real commits.
 **Found, not fixed:** on an *empty* `countersign_test`, seven e2e files run `seed:demo:test` in parallel `beforeAll`s and
 race on `Org_slug_key` (first e2e run on a fresh DB fails; CI is unaffected). Fix: one Playwright `globalSetup` seed.

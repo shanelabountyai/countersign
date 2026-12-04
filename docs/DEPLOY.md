@@ -3,7 +3,7 @@
 **Not deployed.** This is the order of work for Shane to put Countersign on a public address for the live gate on
 Mon 2026-12-07. It was written on 2026-12-04 by a laptop session that prepared code and config only. That session
 created no project, database, domain, DNS record or variable. Every step that touches Vercel, Neon or Cloudflare is
-yours and is marked **You:**. The decisions behind it are D-78 to D-83 in `docs/countersign/DECISIONS.md`, and the
+yours and is marked **You:**. The decisions behind it are D-78 to D-84 in `docs/countersign/DECISIONS.md`, and the
 model is Truckroll's `docs/DEPLOY.md` (its PRs #12 and #13).
 
 These stay true once it is deployed: the data is synthetic (Acme Studio and Globex Labs, `*.demo.test` accounts),
@@ -74,7 +74,8 @@ The app reads these too, but **do not set them**:
    2. In Cloudflare, add the record Vercel shows. The other projects use an A record set to **DNS only** (grey
       cloud).
    3. Wait for Vercel to show the domain as valid, with its certificate issued.
-5. **You: migrate and seed from your laptop.** You do this once; nothing in Countersign needs a nightly reset (D-83).
+5. **You: migrate and seed from your laptop.** You do this once; there is no nightly reset (D-84). Re-running
+   `seed:hosted` is safe: it adds a seeded proposal only if its title is missing.
    In this folder, on `main` after the merge, with `npm ci` done, create `.env.hosted`. It is gitignored by `.env.*`;
    check with `git check-ignore .env.hosted`.
 
@@ -90,10 +91,13 @@ The app reads these too, but **do not set them**:
 
    ```bash
    npm run db:migrate:hosted   # prisma migrate deploy: 32 migrations on a new database
-   npm run seed:hosted         # seed-demo: Acme Studio, Globex Labs, owner/admin/member in each
+   npm run seed:hosted         # seed-demo (Acme Studio, Globex Labs, six accounts), then seed-proposals (D-84)
    ```
 
-   `seed:hosted` prints the six accounts. `ALLOW_CLOUD_DB=1` is the cloud-database guard's escape hatch (INV-18);
+   `seed:hosted` prints the six accounts, then Acme's two proposals: **"Website refresh and online booking"**, signed
+   by the fictional client with one add-on, and **"Quarterly SEO retainer"**, sent and waiting. Both go through the
+   app's real send and sign path, so their PDFs, certificate and audit trail are what the app would store. They are
+   rendered on your laptop, not on Vercel; step 8.6 is the Vercel render check. `ALLOW_CLOUD_DB=1` is the cloud-database guard's escape hatch (INV-18);
    keep it out of `.env.local`. Delete `.env.hosted` afterwards if you like, since it holds the owner's connection
    string.
 6. **You: set the variables** from the table above, Production only.
@@ -107,7 +111,10 @@ The app reads these too, but **do not set them**:
    2. **Health:** `$APP/api/health` with the password → `{"ok":true}`. This proves the app reaches Neon.
    3. **Cron:** `curl -H "Authorization: Bearer <CRON_SECRET>" $APP/api/cron` → JSON with a `countersignExpire`
       field. The same call without the header → 401.
-   4. **Demo sign-in:** `/demo` lists the six accounts. Sign in as `owner@acme.demo.test`, then open Acme Studio.
+   4. **Demo sign-in:** `/demo` lists the six accounts. Sign in as `owner@acme.demo.test`, then open Acme Studio: the
+      home lists the two seeded proposals, one signed and one sent. Open the signed one, download its PDF and
+      certificate, and upload each on `$APP/verify` → "Verified" (the laptop-rendered record checked by the deployed
+      re-render).
    5. **PDF on Vercel:** Templates → "Add the sample template" → new proposal → Send. A copyable link starting
       with `https://countersign.labintelligence.co/sign/` means Vercel rendered and hashed a PDF. **No run has
       checked this yet:** if Send fails, read the runtime log first, since PDF rendering (`@react-pdf/renderer`,
@@ -134,7 +141,7 @@ The app reads these too, but **do not set them**:
 | Gate item | How to verify it | Covered by |
 |---|---|---|
 | **Public URL** | Step 8.1 from a phone on cellular: 401 without the password, the home page with it. | D-79, D-80 |
-| **Seeded demo path** | Step 8.4: `/demo` lists six accounts, and the owner lands in Acme Studio. Proposals are built live (D-83). | `e2e/demo.spec.ts` (local) |
+| **Seeded demo path** | Step 8.4: `/demo` lists six accounts; Acme Studio's home shows the seeded signed and sent proposals, and the signed one verifies on `/verify` (D-84). | `e2e/demo.spec.ts`, `tests/integration/countersign-seed-proposals.test.ts` (local) |
 | **One clean end-to-end flow** | Steps 8.5 and 8.6: template → proposal → send → client signs → certificate → `/verify` "Verified" on the deployed address. | `e2e/signing.spec.ts`, `e2e/verify.spec.ts` (local); not yet on Vercel |
 | **Design implemented** | Client review at 390 px with no sideways scroll (DEMO stop 16). Org brand on client pages (stop 15). | `e2e/design.spec.ts` (axe WCAG 2.1 AA, local) |
 | **README / demo script** | The README points at `docs/DEMO.md` and this file, and carries the address after step 9. | This PR (no address yet) |
