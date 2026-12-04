@@ -1,5 +1,28 @@
 # NEXT
 
+## ▶ 2026-12-04: deploy prep for the live gate (branch `deploy/prep-2026-12-04`, draft PR), **Not deployed**
+Shane's 2026-12-01 call: take Countersign and Truckroll live; live gate Mon 2026-12-07. Owner answers 2026-12-04:
+Vercel + Neon (D-78), `countersign.labintelligence.co` (D-79), password over everything incl. `/sign` and `/verify`
+(D-80), email off (D-81). Agent default, reversible: Truckroll's `scripts/vercel-ignore.sh` (D-82). Demo data: D-83's
+accounts-only default was reopened and Shane chose **seed a signed proposal** (D-84): `scripts/countersign/seed-proposals.ts`
+(one signed, one sent, in Acme), run by `seed:hosted`; still no nightly reset. The seed renders on the laptop, but `/verify` re-renders on Vercel, so
+DEPLOY step 8.4 must verify the seeded PDF; if only the seed fails, follow its reset fallback (D-85).
+
+**Built:** `src/proxy.ts` + `src/lib/demo-access.ts` (the core demo gate was never wired: a public URL with
+`DEMO_MODE=1` would have let anyone in as an owner), `tests/countersign/demo-access.test.ts`, `scripts/vercel-ignore.sh`
+and a 100-char `vercel.json` ignoreCommand, `db:migrate:hosted` / `seed:hosted` / `seed:proposals`, `docs/DEPLOY.md` (hand steps,
+variables, smoke checks, live-gate checklist, "not deployed" flip list, cost review), README pointer, FOUNDATION_PATCHES
+line for `src/proxy.ts`, D-78 to D-84. Port 8300 added to the global port table.
+
+**Gate (laptop, 2026-12-04):** lint 0, typecheck 0, vitest 818 passed / 31 skipped (65 files), e2e 23/23 against the
+production build, `foundation:drift` clean against v1.7.0, ignore-script polarity checked on real commits.
+**Found, not fixed:** on an *empty* `countersign_test`, seven e2e files run `seed:demo:test` in parallel `beforeAll`s and
+race on `Org_slug_key` (first e2e run on a fresh DB fails; CI is unaffected). Fix: one Playwright `globalSetup` seed.
+
+**You:** review and merge the draft PR, then `docs/DEPLOY.md` steps 2–9 in order (Neon, Vercel project, Cloudflare
+record, `.env.hosted` migrate + seed, variables, redeploy, smoke checks, flip "not deployed"). Step 8.6 (`/verify` says
+Verified on the deployed address) is the check that matters most.
+
 ## ▶ 2026-11-26: independent review of PR #12, four factual fixes (D-77), still a draft, **Not deployed**
 Unattended run. Verdict: merge after must-fixes, now fixed on `portfolio-pack/2026-11-24`: DEMO "who it is for" wording
 (PRD says "every services business"), DEMO stop 10's hash placement (DUX-03), "not deployed" in LinkedIn draft 2, and the
