@@ -1,4 +1,3 @@
-import { execSync } from 'node:child_process';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import pg from 'pg';
@@ -7,10 +6,7 @@ import pg from 'pg';
 // 390 px phone layout, and WCAG 2.1 AA (axe) on every Countersign page against the production build.
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL_SYSTEM ?? process.env.DATABASE_URL, max: 1 });
 test.afterAll(() => db.end());
-test.beforeAll(async () => {
-  execSync('npm run seed:demo:test');
-  await db.query('DELETE FROM "RateLimit"');
-});
+test.beforeAll(() => db.query('DELETE FROM "RateLimit"')); // demo accounts: seeded once by e2e/global-setup.ts (D-86)
 
 /** WCAG 2.1 A and AA rules only; every violation is printed so a failure says which rule and where. */
 async function axe(page: Page, name: string) {

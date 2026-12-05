@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { execSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 import pg from 'pg';
 
@@ -8,10 +7,7 @@ import pg from 'pg';
 // recorded hashes (CS-02). An edit after send makes the old link answer HTTP 410 (CS-03).
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL_SYSTEM ?? process.env.DATABASE_URL, max: 1 });
 test.afterAll(() => db.end());
-test.beforeAll(async () => {
-  execSync('npm run seed:demo:test');
-  await db.query('DELETE FROM "RateLimit"');
-});
+test.beforeAll(() => db.query('DELETE FROM "RateLimit"')); // demo accounts: seeded once by e2e/global-setup.ts (D-86)
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 
 /** As the demo owner: a blank proposal with a taxed line and an optional add-on (off), sent; returns its id and link. */
