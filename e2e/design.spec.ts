@@ -10,7 +10,10 @@ test.beforeAll(() => db.query('DELETE FROM "RateLimit"')); // demo accounts: see
 
 /** WCAG 2.1 A and AA rules only; every violation is printed so a failure says which rule and where. */
 async function axe(page: Page, name: string) {
-  await expect(page).toHaveTitle(/\S/); // after a redirect the h1 can paint before Next streams the <title> in (CI flake, 2026-12-05)
+  // D-91: after a client-side navigation or a server-action refresh, Next streams the page's metadata after its body, so
+  // for a moment the document has no <title> and axe reports `document-title`. Wait until the page has one (and fail if
+  // it never does), then audit.
+  await expect(page, `${name}: page has a title`).toHaveTitle(/\S/);
   const r =await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   const found = r.violations.map((v) => `${name}: ${v.id} (${v.impact}) ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
   expect(found, found.join('\n')).toEqual([]);

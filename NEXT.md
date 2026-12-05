@@ -4,7 +4,8 @@
 Unattended run. The 2026-12-04 "found, not fixed" item: on an empty `countersign_test`, seven specs' parallel `beforeAll`
 seeds could race on `Org_slug_key`. **Built:** `e2e/global-setup.ts` runs `npm run seed:demo:test` once per run, wired as
 `globalSetup` in `playwright.config.ts`; the seed lines are gone from all seven specs (none reseeded on purpose; each keeps
-its `RateLimit` delete). Seed script unchanged. D-86 to D-88 (numbered from D-86: `main` ended at D-85, not D-87).
+its `RateLimit` delete). Seed script unchanged. D-86 to D-89 (numbered from D-86: `main` ended at D-85, not D-87). CI's first run on the PR failed the known
+axe `document-title` check (also seen on `main`, 2026-11-19); D-89 makes the `axe()` helper wait for the page's `<title>` first.
 
 **Evidence (sandbox, 2 CPUs, Postgres 16 stand-in, D-87):** the race itself, 7 concurrent seed calls on an empty DB: 1 ok,
 6 `Org_slug_key`. Not reproduced through `test:e2e` here (default is 1 worker on 2 CPUs; `--workers=4`/`7` on `main` still
@@ -15,8 +16,8 @@ hydration and `design.spec.ts` axe `document-title` (D-88; the signing one also 
 (65 files), `foundation:drift` clean against v1.7.0, `playwright test --list` 23 tests in 12 files (unchanged).
 
 **You:** run `npm run test:e2e` once on a freshly emptied `countersign_test` on the laptop (where the bug showed), then
-review and merge the draft PR before Monday's live gate, or leave it: it does not block deploy. Optional: a small PR adding
-hydration waits to the two flaky specs (D-88).
+review and merge the draft PR before Monday's live gate, or leave it: it does not block deploy. Optional: a small PR adding a
+hydration wait to `signing.spec.ts` (D-88; the axe title one is fixed here, D-89).
 
 ## ▶ 2026-12-05: **Deployed behind a shared password** at https://countersign.labintelligence.co (branch `deploy/live-2026-12-05`, PR open)
 Live gate Mon 2026-12-07. Done 12-04/05: PR #13 merged; Neon `countersign` (us-east-1, `rolbypassrls` = t); Vercel
