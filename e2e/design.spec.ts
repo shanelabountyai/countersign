@@ -1,4 +1,3 @@
-import { execSync } from 'node:child_process';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import pg from 'pg';
@@ -7,14 +6,15 @@ import pg from 'pg';
 // 390 px phone layout, and WCAG 2.1 AA (axe) on every Countersign page against the production build.
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL_SYSTEM ?? process.env.DATABASE_URL, max: 1 });
 test.afterAll(() => db.end());
-test.beforeAll(async () => {
-  execSync('npm run seed:demo:test');
-  await db.query('DELETE FROM "RateLimit"');
-});
+test.beforeAll(() => db.query('DELETE FROM "RateLimit"')); // demo accounts: seeded once by e2e/global-setup.ts (D-88)
 
 /** WCAG 2.1 A and AA rules only; every violation is printed so a failure says which rule and where. */
-async function axe(page: Page, name: string) {
-  await expect(page).toHaveTitle(/\S/); // after a redirect the h1 can paint before Next streams the <title> in (CI flake, 2026-12-05)
+async function axe(page: Page, name: string, title: RegExp = /\S/) {
+  // D-91: after a client-side navigation or a server-action refresh, Next streams the page's metadata after its body, so
+  // for a moment the document has no <title> and axe reports `document-title`. Wait until the page has one (and fail if
+  // it never does), then audit. After a click to another page, pass that page's title: any title also matches the page
+  // being left, so the audit could run mid-navigation (D-92).
+  await expect(page, `${name}: page has its title`).toHaveTitle(title);
   const r =await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   const found = r.violations.map((v) => `${name}: ${v.id} (${v.impact}) ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
   expect(found, found.join('\n')).toEqual([]);
@@ -83,9 +83,9 @@ test('the hash is on the certificate only; signing pages and the editor pass axe
   const { path, hash, editor } = await sendProposal(page, `Design ${Date.now()}`);
   await axe(page, 'proposal editor (sent)');
   await page.getByRole('navigation').getByRole('link', { name: 'Proposals' }).click();
-  await axe(page, 'proposals list');
+  await axe(page, 'proposals list', /^Proposals/);
   await page.getByRole('navigation').getByRole('link', { name: 'Templates' }).click();
-  await axe(page, 'templates list');
+  await axe(page, 'templates list', /^Templates/);
 
   const client = await (await browser.newContext()).newPage();
   await client.goto(path);
@@ -133,9 +133,9 @@ test('templates, verify and the link notices pass axe', async ({ page }) => {
   await page.getByLabel('Name').fill(`Axe ${Date.now()}`);
   await page.getByRole('button', { name: 'Create template' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await axe(page, 'template editor');
+  await axe(page, 'template editor', /^Edit template/);
   await page.getByRole('navigation').getByRole('link', { name: 'Proposals' }).click();
-  await axe(page, 'proposals list');
+  await axe(page, 'proposals list', /^Proposals/);
 
   const anon = await (await page.context().browser()!.newContext()).newPage();
   await anon.goto('/verify');

@@ -1,10 +1,8 @@
-import { execSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 
 // M11 gate (addendum §4, §5): the audit log, org security, account sessions and export pages render for each demo org.
 // The export itself is refused here (a demo account is shared); INV-34 builds and verifies one against its manifest.
-// Seeded as a child process: a clone's seed may import `next/navigation`, which Playwright's loader cannot resolve (F-08).
-test.beforeAll(() => { execSync('npm run seed:demo:test'); });
+// The demo accounts are seeded once per run by e2e/global-setup.ts (D-88).
 
 for (const [slug, name] of [['acme', 'Acme Studio'], ['globex', 'Globex Labs']] as const) {
   test(`settings pages render for the ${name} demo owner`, async ({ page }) => {
