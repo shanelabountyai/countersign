@@ -14,7 +14,8 @@ test.beforeAll(async () => {
 
 /** WCAG 2.1 A and AA rules only; every violation is printed so a failure says which rule and where. */
 async function axe(page: Page, name: string) {
-  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  await expect(page).toHaveTitle(/\S/); // after a redirect the h1 can paint before Next streams the <title> in (CI flake, 2026-12-05)
+  const r =await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   const found = r.violations.map((v) => `${name}: ${v.id} (${v.impact}) ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
   expect(found, found.join('\n')).toEqual([]);
 }
