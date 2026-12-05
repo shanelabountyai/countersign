@@ -1,6 +1,7 @@
 # DEPLOY — Countersign on Vercel + Neon
 
-**Not deployed.** This is the order of work for Shane to put Countersign on a public address for the live gate on
+**Deployed behind a shared password, 2026-12-05** (D-86, D-87). Below is the order of work as written, with the seed
+corrected by D-86. This is the order of work for Shane to put Countersign on a public address for the live gate on
 Mon 2026-12-07. It was written on 2026-12-04 by a laptop session that prepared code and config only. That session
 created no project, database, domain, DNS record or variable. Every step that touches Vercel, Neon or Cloudflare is
 yours and is marked **You:**. The decisions behind it are D-78 to D-84 in `docs/countersign/DECISIONS.md`, and the
@@ -90,9 +91,14 @@ The app reads these too, but **do not set them**:
    Then run:
 
    ```bash
-   npm run db:migrate:hosted   # prisma migrate deploy: 32 migrations on a new database
-   npm run seed:hosted         # seed-demo (Acme Studio, Globex Labs, six accounts), then seed-proposals (D-84)
+   npm run db:migrate:hosted   # prisma migrate deploy: 31 migrations on a new database
+   npm run seed:hosted         # seed-demo (Acme Studio, Globex Labs, six accounts), then the two proposals as drafts (D-86)
    ```
+
+   **Then, after step 7s deploy:** `npm run hosted:send-sign` (needs `DEMO_ACCESS_PASSWORD` in `.env.hosted`) sends both
+   drafts and signs the first **on the deployed app**, then checks both signed documents on `/verify`. A laptop render does
+   not re-derive on Vercel (D-85, measured 2026-12-05), so the seed never renders a PDF itself (D-86). The paragraph below
+   is the original D-84 plan, kept for history.
 
    `seed:hosted` prints the six accounts, then Acme's two proposals: **"Website refresh and online booking"**, signed
    by the fictional client with one add-on, and **"Quarterly SEO retainer"**, sent and waiting. Both go through the

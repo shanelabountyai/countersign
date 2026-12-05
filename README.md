@@ -2,9 +2,9 @@
 
 Proposal builder with an e-sign audit trail (build log #30). Port 8300. Cloned from saas-foundation v1.6.2.
 
-**Demo:** not deployed. Local walk-through in [`docs/DEMO.md`](docs/DEMO.md); deploy steps in
-[`docs/DEPLOY.md`](docs/DEPLOY.md). Once deployed, every page, `/sign` and `/verify` included, sits behind one shared
-demo password (D-80).
+**Demo:** deployed behind a shared password at **https://countersign.labintelligence.co** (2026-12-05). Every page, `/sign` and `/verify`
+included, sits behind one shared demo password (D-80); ask Shane for it. Walk-through in [`docs/DEMO.md`](docs/DEMO.md);
+deploy steps in [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 > **Not a legally vetted e-signature product, and not legal advice.** Countersign is a demonstration of how a signing
 > record can be made tamper-evident. Signing runs on a mocked provider (D-01); nothing here has been reviewed for

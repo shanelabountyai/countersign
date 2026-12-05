@@ -32,6 +32,13 @@ describe('seed-proposals (D-84)', () => {
     expect(await db.proposalVersion.count()).toBe(before);
   });
 
+  it('drafts only (D-86): both proposals saved as drafts, no document rendered, a rerun adds nothing', async () => {
+    expect(await seedProposals('acme', true)).toEqual([`draft: "${SIGNED_TITLE}"`, `draft: "${SENT_TITLE}"`]);
+    for (const t of [SIGNED_TITLE, SENT_TITLE]) expect((await version(t)).status).toBe('draft');
+    expect(await db.proposalDocument.count()).toBe(0);
+    expect(await seedProposals('acme', true)).toEqual([`kept: "${SIGNED_TITLE}"`, `kept: "${SENT_TITLE}"`]);
+  });
+
   it('refuses before seed-demo has made the org', async () => {
     await resetAuthTables();
     await expect(seedProposals()).rejects.toThrow(/run seed-demo first/);

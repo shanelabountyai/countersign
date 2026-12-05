@@ -3,7 +3,7 @@
 Two drafts for Shane to edit, written 2026-11-24 for the portfolio pack. **Both: Drafted, unposted.**
 
 Rules they follow: first person, plain, one real decision from `docs/countersign/DECISIONS.md` each (named below the
-draft, not in it); Countersign is described as a sample build on synthetic data that is not deployed; no client, user,
+draft, not in it); Countersign is described as a sample build on synthetic data, deployed behind a shared password; no client, user,
 result or personal career number is claimed; no employer is named. Every product fact traces to the decisions log or the
 README.
 
@@ -16,7 +16,7 @@ with D-17 (unsigned never verifies).
 
 > A stored hash only proves one thing: the stored bytes match the stored hash.
 >
-> I learned that building Countersign, a sample proposal-and-e-sign app I made to test how a signing record holds up later. Synthetic data, not deployed, signing mocked on purpose.
+> I learned that building Countersign, a sample proposal-and-e-sign app I made to test how a signing record holds up later. Synthetic data, live behind a password, signing mocked on purpose.
 >
 > The question a signing tool has to answer months later is simple: is this the PDF that was signed?
 >
@@ -41,7 +41,7 @@ into a new version), with D-21 (a sent version is frozen in the database).
 
 > Proposals usually have optional extras. The client ticks "add the training day" and the total changes.
 >
-> Building Countersign, a sample proposal-and-e-sign app on synthetic data, not deployed, that small feature ran straight into a rule I had already set: once a proposal is sent, its PDF and its lines are frozen. The database refuses the change.
+> Building Countersign, a sample proposal-and-e-sign app on synthetic data, live behind a password, that small feature ran straight into a rule I had already set: once a proposal is sent, its PDF and its lines are frozen. The database refuses the change.
 >
 > Two ways out. Make every tick create a new version with a new PDF. Or leave the document alone and record the choice with the signature.
 >

@@ -1,5 +1,22 @@
 # Countersign release notes
 
+## Deployed — 2026-12-05
+
+Live behind one shared password at **https://countersign.labintelligence.co** (Vercel project `countersign`, Neon `countersign` in
+`us-east-1`, Cloudflare A record, DNS-only). Synthetic data only: Acme Studio and Globex Labs, six `*.demo.test`
+accounts, signing mocked (D-01), email off (D-81). Deploy prep merged as PR #13; the seed fix is D-86.
+
+Checked on the deployed address on 2026-12-05: the gate answers 401 without the password on `/`, `/sign` and
+`/verify`; `/api/health` reaches Neon; `/api/cron` answers 401 without its secret and runs with it; `/demo` lists the six
+accounts; a proposal sent and signed on Vercel verifies on `/verify` (PDF and certificate). The demo's signed proposal,
+"Website refresh and online booking", was sent and signed on the deployed app and verified there; "Quarterly SEO
+retainer" is sent and waiting. DEMO.md stops 1–16 were not walked on the live site (D-87): the e2e suite covers them
+against a production build, and the Monday live gate is the walk-through.
+
+**Found during the deploy:** the D-84 seed's laptop-rendered PDFs did not re-derive on Vercel ("the stored record is
+inconsistent": both re-render checks failed), while the same records verified on the laptop under local time and UTC.
+Cause not identified (same Node major on both). Fixed by never rendering on the laptop for a hosted database (D-86).
+
 ## Not deployed — portfolio pack 2026-11-24
 
 Countersign has never been deployed. It runs locally on synthetic demo data; nothing here is live and no one outside

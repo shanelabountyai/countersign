@@ -1,6 +1,7 @@
 # Countersign: local demo walk-through
 
-**Not deployed.** This runs on your laptop against a local Postgres with synthetic demo data. Nothing here is live.
+**Deployed behind a shared password** at https://countersign.labintelligence.co (2026-12-05), with the same synthetic data. The stops below
+work there too; "Start it" is the local route.
 Written 2026-11-24 for the portfolio pack (branch `portfolio-pack/2026-11-24`, from `main` at `c63360b`).
 
 "Verified by" names an automated test that passed in the 2026-11-24 run (D-73: `npm test` 812 passed / 31 skipped,
