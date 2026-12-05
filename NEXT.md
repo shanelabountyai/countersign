@@ -1,5 +1,18 @@
 # NEXT
 
+## ▶ 2026-12-05: **Deployed behind a shared password** at https://countersign.labintelligence.co (branch `deploy/live-2026-12-05`, PR open)
+Live gate Mon 2026-12-07. Done 12-04/05: PR #13 merged; Neon `countersign` (us-east-1, `rolbypassrls` = t); Vercel
+`countersign` with 8 Production variables; Cloudflare A record (DNS-only) to 76.76.21.21, certificate issued. Smoke
+checks 8.1–8.6 passed on the live address. The D-84 laptop seed failed `/verify` on Vercel, so the database was reset
+(D-85) and the demo proposals were made drafts-first and sent/signed on the deployed app by `npm run hosted:send-sign`,
+both documents "verified" (D-86). 8.7 counted as covered by e2e (Shane, D-87).
+
+**PR (this branch):** seed `--drafts`, `hosted-send-sign.ts`, the "deployed" flip in README/DEMO/DEPLOY/RELEASE_NOTES/
+LinkedIn drafts, D-86, D-87. **You:** merge it (docs + scripts only; the ignore step builds it, harmless).
+**Still open:** exec brief deploy line (https://claude.ai/artifact/9SoeELLhUFENLMwiSqNyer); D-75 running-cost baseline
+(`neonctl projects get` + `vercel usage` after a few days); delete `.env.hosted` after Monday (it holds the Neon owner
+string and the demo password); stray untracked `li-lead-gen-tools/` folder in this repo; e2e seed race (globalSetup).
+
 ## ▶ 2026-12-04: deploy prep for the live gate (branch `deploy/prep-2026-12-04`, draft PR), **Not deployed**
 Shane's 2026-12-01 call: take Countersign and Truckroll live; live gate Mon 2026-12-07. Owner answers 2026-12-04:
 Vercel + Neon (D-78), `countersign.labintelligence.co` (D-79), password over everything incl. `/sign` and `/verify`

@@ -52,7 +52,20 @@ async function draftAndSend(ctx: OrgCtx, d: DraftInput) {
   return { id, ...r, token: r.url.split('/sign/')[1]! };
 }
 
-export async function seedProposals(slug = 'acme'): Promise<string[]> {
+// D-86: `--drafts` stops at the saved draft. A hosted database must get its PDFs rendered by the deployed app, because a
+// laptop render does not re-derive on Vercel (D-85); `scripts/countersign/hosted-send-sign.ts` then sends and signs.
+export async function seedDrafts(ctx: OrgCtx, titles: string[]): Promise<string[]> {
+  const out: string[] = [];
+  for (const d of [SIGNED, SENT]) {
+    if (titles.includes(d.title)) { out.push(`kept: "${d.title}"`); continue; }
+    const id = await createProposal(ctx, { templateId: null, title: d.title, clientName: d.clientName });
+    await saveDraft(ctx, id, { version: 1, revision: 1 }, d);
+    out.push(`draft: "${d.title}"`);
+  }
+  return out;
+}
+
+export async function seedProposals(slug = 'acme', draftsOnly = false): Promise<string[]> {
   const found = await asSystem(async (sys) => {
     const org = await sys.org.findUnique({ where: { slug }, select: { id: true } });
     const owner = org && (await sys.membership.findFirst({ where: { orgId: org.id, role: 'owner' }, select: { userId: true } }));
@@ -62,6 +75,7 @@ export async function seedProposals(slug = 'acme'): Promise<string[]> {
   if (!found) throw new Error(`No org "${slug}" with an owner: run seed-demo first.`);
   // Seed-only context: the store reads orgId, userId and role; no session exists outside a request.
   const ctx = { orgId: found.orgId, userId: found.userId, slug, role: 'owner', session: undefined } as unknown as OrgCtx;
+  if (draftsOnly) return seedDrafts(ctx, found.titles);
   const out: string[] = [];
 
   if (!found.titles.includes(SIGNED_TITLE)) {
@@ -84,7 +98,7 @@ export async function seedProposals(slug = 'acme'): Promise<string[]> {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const lines = await seedProposals();
+  const lines = await seedProposals('acme', process.argv.includes('--drafts'));
   console.log(`Seeded Acme Studio's demo proposals:\n  ${lines.join('\n  ')}`);
   await db.$disconnect();
 }
