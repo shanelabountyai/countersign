@@ -1,5 +1,23 @@
 # NEXT
 
+## ▶ 2026-12-05: e2e seed race fixed (branch `fix/e2e-global-seed`, draft PR), **Not deployed**
+Unattended run. The 2026-12-04 "found, not fixed" item: on an empty `countersign_test`, seven specs' parallel `beforeAll`
+seeds could race on `Org_slug_key`. **Built:** `e2e/global-setup.ts` runs `npm run seed:demo:test` once per run, wired as
+`globalSetup` in `playwright.config.ts`; the seed lines are gone from all seven specs (none reseeded on purpose; each keeps
+its `RateLimit` delete). Seed script unchanged. D-86 to D-88 (numbered from D-86: `main` ended at D-85, not D-87).
+
+**Evidence (sandbox, 2 CPUs, Postgres 16 stand-in, D-87):** the race itself, 7 concurrent seed calls on an empty DB: 1 ok,
+6 `Org_slug_key`. Not reproduced through `test:e2e` here (default is 1 worker on 2 CPUs; `--workers=4`/`7` on `main` still
+seeded cleanly). Branch, fresh DB: default workers 23/23; `--workers=2` 23/23, 22/1, 23/23; `--workers=4` 22/1, 20/3;
+seeded `--workers=2` 23/23, seeded `--workers=4` 23/23. The failures were pre-existing timing flakes, not the seed: `signing.spec.ts` add-on before
+hydration and `design.spec.ts` axe `document-title` (D-88; the signing one also failed on `main`).
+**Gate:** `npm ci` 1 (Prisma engine fetch 403; `--ignore-scripts` 0), lint 0, typecheck 0, vitest 818 passed / 31 skipped
+(65 files), `foundation:drift` clean against v1.7.0, `playwright test --list` 23 tests in 12 files (unchanged).
+
+**You:** run `npm run test:e2e` once on a freshly emptied `countersign_test` on the laptop (where the bug showed), then
+review and merge the draft PR before Monday's live gate, or leave it: it does not block deploy. Optional: a small PR adding
+hydration waits to the two flaky specs (D-88).
+
 ## ▶ 2026-12-05: **Deployed behind a shared password** at https://countersign.labintelligence.co (branch `deploy/live-2026-12-05`, PR open)
 Live gate Mon 2026-12-07. Done 12-04/05: PR #13 merged; Neon `countersign` (us-east-1, `rolbypassrls` = t); Vercel
 `countersign` with 8 Production variables; Cloudflare A record (DNS-only) to 76.76.21.21, certificate issued. Smoke
