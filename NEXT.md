@@ -1,5 +1,14 @@
 # NEXT
 
+## ▶ 2026-12-05 (latest): PR #14 merged; exec brief updated to "Deployed as a demo"
+Exec brief (https://claude.ai/artifact/9SoeELLhUFENLMwiSqNyer) now says it is deployed: status line, running cost
+(not measured yet, D-75), "What is next" (Monday live walk, cost baseline), and an Evidence row for the live checks.
+The 2026-11-23 a11y-flake item was dropped from it (fixed by D-91/D-92).
+
+**Still open, all time-gated:** Mon 2026-12-07 live gate (walk DEMO.md on the live site); D-75 running-cost baseline
+(`neonctl projects get` + `vercel usage`, a few days after 12-05), then update the brief's running-cost bullet; delete
+`.env.hosted` after Monday.
+
 ## ▶ 2026-12-05 (later): PR #14 rebased onto main (branch `fix/e2e-global-seed`), ready for review
 The e2e seed-race fix (unattended run, below) conflicted with the deploy PR: both took D-86 to D-88. The fix's
 decisions are now **D-88 to D-91** (seed race, run logistics, sandbox evidence, axe title wait); code comments follow.
