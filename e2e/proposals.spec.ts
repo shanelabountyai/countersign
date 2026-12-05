@@ -5,7 +5,7 @@ import pg from 'pg';
 // from it, an in-place draft save, a send from the editor (Phase 3: the PDF is stored and hashed), and a save that supersedes.
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL_SYSTEM ?? process.env.DATABASE_URL, max: 1 });
 test.afterAll(() => db.end());
-test.beforeAll(() => db.query('DELETE FROM "RateLimit"')); // demo accounts: seeded once by e2e/global-setup.ts (D-86)
+test.beforeAll(() => db.query('DELETE FROM "RateLimit"')); // demo accounts: seeded once by e2e/global-setup.ts (D-88)
 
 test('template → proposal → draft save → supersede after send', async ({ page }) => {
   const name = `Web build ${Date.now()}`;

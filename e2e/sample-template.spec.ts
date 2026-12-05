@@ -5,7 +5,7 @@ import pg from 'pg';
 // SAMPLE notice is its first section and every price is $0.00 until the author sets one.
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL_SYSTEM ?? process.env.DATABASE_URL, max: 1 });
 test.afterAll(() => db.end());
-test.beforeAll(() => db.query('DELETE FROM "RateLimit"')); // demo accounts: seeded once by e2e/global-setup.ts (D-86)
+test.beforeAll(() => db.query('DELETE FROM "RateLimit"')); // demo accounts: seeded once by e2e/global-setup.ts (D-88)
 
 test('add the sample template → proposal from it shows the SAMPLE section and a $0.00 total', async ({ page }) => {
   await page.goto('/demo');

@@ -7,7 +7,7 @@ import pg from 'pg';
 // recorded hashes (CS-02). An edit after send makes the old link answer HTTP 410 (CS-03).
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL_SYSTEM ?? process.env.DATABASE_URL, max: 1 });
 test.afterAll(() => db.end());
-test.beforeAll(() => db.query('DELETE FROM "RateLimit"')); // demo accounts: seeded once by e2e/global-setup.ts (D-86)
+test.beforeAll(() => db.query('DELETE FROM "RateLimit"')); // demo accounts: seeded once by e2e/global-setup.ts (D-88)
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 
 /** As the demo owner: a blank proposal with a taxed line and an optional add-on (off), sent; returns its id and link. */
@@ -50,8 +50,13 @@ test('send → open → add-on → typed signature → downloads match the recor
   await client.getByRole('button', { name: 'Open proposal' }).click();
   await expect(client.getByText('Brand refresh for Globex.')).toBeVisible();
   await expect(client.getByTestId('total')).toHaveText('$2,706.25');
-  await client.getByLabel(/Optional: Extra page/).check();
-  await expect(client.getByTestId('total')).toHaveText('$3,506.25'); // the add-on is untaxed: 2,706.25 + 800
+  // D-93: a tick before the review page hydrates never reaches React, so the total stays put. Tick again until it moves.
+  const addOn = client.getByLabel(/Optional: Extra page/);
+  await expect(async () => {
+    if (await addOn.isChecked()) await addOn.uncheck();
+    await addOn.check();
+    await expect(client.getByTestId('total')).toHaveText('$3,506.25', { timeout: 1000 }); // the add-on is untaxed: 2,706.25 + 800
+  }).toPass();
   await client.getByLabel('Full name').fill('Hank Scorpio');
   await client.getByRole('checkbox', { name: /I agree to use electronic records and signatures/ }).check();
   await client.getByRole('button', { name: 'Sign for $3,506.25' }).click();

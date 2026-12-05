@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // INV-27, flag-on half (the flag-off half is tests/invariants/inv-27-demo.test.ts). playwright.config.ts starts the
-// server with DEMO_MODE=1; e2e/global-setup.ts seeds the same database once per run, before any spec (D-86).
+// server with DEMO_MODE=1; e2e/global-setup.ts seeds the same database once per run, before any spec (D-88).
 
 test('demo sign-in lands a seeded owner in their org', async ({ page }) => {
   await page.goto('/demo');

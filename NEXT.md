@@ -1,6 +1,21 @@
 # NEXT
 
-## ▶ 2026-12-05: e2e seed race fixed (branch `fix/e2e-global-seed`, draft PR), **Not deployed**
+## ▶ 2026-12-05 (later): PR #14 rebased onto main (branch `fix/e2e-global-seed`), ready for review
+The e2e seed-race fix (unattended run, below) conflicted with the deploy PR: both took D-86 to D-88. The fix's
+decisions are now **D-88 to D-91** (seed race, run logistics, sandbox evidence, axe title wait); code comments follow.
+`main` already carried a one-line axe title wait (d601dba); the branch's labelled version replaces it. Stray
+`li-lead-gen-tools/` clone deleted (clean, nothing unpushed; Shane, 2026-12-05).
+
+**Laptop check (the one this PR asked for), emptied `countersign_test`, 4 workers:** seed race gone. It surfaced two
+test-timing bugs, both fixed: `axe()` waited for *any* title, which the page being left also has (D-92, now takes the
+expected title), and the `signing` add-on tick could land before hydration (D-93, retries the tick). After: 23/23 on an
+emptied DB, and design + signing `--repeat-each=5` 35/35.
+
+**You:** merge PR #14 (e2e and docs only; the ignore step skips it).
+**Still open:** exec brief deploy line (https://claude.ai/artifact/9SoeELLhUFENLMwiSqNyer); D-75 running-cost baseline
+(`neonctl projects get` + `vercel usage` after a few days); delete `.env.hosted` after Monday.
+
+### Unattended run, 2026-12-05 (decision numbers below are the pre-rebase ones: D-86 to D-89 = now D-88 to D-91)
 Unattended run. The 2026-12-04 "found, not fixed" item: on an empty `countersign_test`, seven specs' parallel `beforeAll`
 seeds could race on `Org_slug_key`. **Built:** `e2e/global-setup.ts` runs `npm run seed:demo:test` once per run, wired as
 `globalSetup` in `playwright.config.ts`; the seed lines are gone from all seven specs (none reseeded on purpose; each keeps
