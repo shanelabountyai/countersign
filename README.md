@@ -29,7 +29,7 @@ deploy steps in [`docs/DEPLOY.md`](docs/DEPLOY.md).
   recorded hashes and audit trail agree, the version is signed, the proposal PDF and the certificate re-render to the
   identical bytes, and the agreed price re-computes. Anything else is **Not verified**.
 
-Design decisions: `docs/countersign/DECISIONS.md` (D-01 onward). Scope: `docs/countersign/PRD.md`. Phase plans:
+Technical write-up: [`docs/WRITEUP.md`](docs/WRITEUP.md). Design decisions: `docs/countersign/DECISIONS.md` (D-01 onward). Scope: `docs/countersign/PRD.md`. Phase plans:
 `docs/countersign/PHASE1_PLAN.md` to `PHASE4_PLAN.md`.
 
 ## Case study: proving a signed PDF has not changed
